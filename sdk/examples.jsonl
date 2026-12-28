@@ -1,0 +1,3 @@
+{"id":"bt-001","text":"Nguyễn Minh Anh đang nghiên cứu tiếng Việt tại Bến Tre.","labels":[{"start":0,"end":15,"label":"PER"},{"start":32,"end":42,"label":"LANG"},{"start":47,"end":54,"label":"LOC"}]}
+{"id":"bt-002","text":"🌿 Vườn bưởi ở Vĩnh Long.","labels":[{"start":8,"end":12,"label":"CROP"},{"start":15,"end":24,"label":"LOC"}]}
+{"id":"bt-003","text":"Hoà và Hòa","labels":[{"start":0,"end":3,"label":"VARIANT"}]}

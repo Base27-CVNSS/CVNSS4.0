@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CVNSS 4.0 · Chuyển đổi song song</title>
+<meta name="description" content="Chuyển đổi Chữ Quốc Ngữ và CVNSS 4.0. Tra cứu 56 vần, kiểm tra mã và gán nhãn dữ liệu tiếng Việt cho AI.">
+<link rel="canonical" href="https://base27-cvnss.github.io/CVNSS4.0/">
+<link rel="icon" href="logo.svg">
+<link rel="stylesheet" href="style.css">
+<script defer src="sdk/cvnss.js"></script>
+<script defer src="app.js"></script>
+</head>
+<body>
+<header><div class="wrap navrow">
+  <a href="#chuyen-doi" class="brand"><img alt="" src="logo.svg" width="39" height="39">CVNSS <b>4.0</b></a>
+  <nav aria-label="Chức năng">
+    <a href="#chuyen-doi">Chuyển đổi</a><a href="#bang">Bảng tuần hoàn</a><a href="#cong-thuc">Công thức</a><a href="#gan-nhan">Gán nhãn AI</a><a href="#sdk">SDK</a>
+  </nav>
+  <a class="btn dark" href="CVNSS-SDK-1.0.0.zip" download><i data-i="download"></i>Tải SDK</a>
+</div></header>
+<main class="wrap">
+<section id="chuyen-doi" class="view">
+<div class="hero"><div><h1>Chuyển đổi song song</h1><p>Nhập văn bản ở một trong hai ô để chuyển đổi tức thì.</p></div>
+<svg class="wave" viewBox="0 0 480 154" aria-hidden="true">
+<defs>
+<linearGradient id="flow"><stop stop-color="#4285ff" stop-opacity="0"/><stop offset=".28" stop-color="#4487ff"/><stop offset=".7" stop-color="#8658f5"/><stop offset="1" stop-color="#956afb" stop-opacity="0"/></linearGradient>
+<filter id="shadow" x="-60%" y="-60%" width="220%" height="240%"><feDropShadow dx="0" dy="5" stdDeviation="6" flood-color="#354cad" flood-opacity=".13"/></filter>
+</defs>
+<g id="strands" stroke="url(#flow)" fill="none" stroke-width=".85"></g>
+<g fill="#fff" stroke="#538aff" stroke-width="2"><circle cx="80" cy="62" r="4"/><circle cx="244" cy="67" r="4"/><circle cx="377" cy="106" r="4" stroke="#9564fc"/></g>
+<g font-size="25" font-weight="700" text-anchor="middle" filter="url(#shadow)">
+<g transform="translate(152,82) rotate(-9)"><rect x="-45" y="-28" width="90" height="56" rx="14" fill="#fff" stroke="#c4d8ff"/><text y="9" fill="#245ff0">Việt</text></g>
+<g transform="translate(321,68) rotate(8)"><rect x="-45" y="-28" width="90" height="56" rx="14" fill="#fff" stroke="#daccff"/><text y="9" fill="#7642dd">Vidf</text></g>
+</g></svg></div>
+<article class="card editor">
+  <div class="panels" id="panels">
+    <div class="pane" id="left">
+      <div class="bar"><span class="lang cqn">Aa</span><label for="cqn">Chữ Quốc Ngữ</label><small class="caps">CQN</small><span class="grow"></span>
+      <button class="icon" id="clear" aria-label="Xóa văn bản" title="Xóa văn bản"><i data-i="x"></i></button>
+      <button class="icon" data-copy="cqn" title="Sao chép Chữ Quốc Ngữ" aria-label="Sao chép Chữ Quốc Ngữ"><i data-i="copy"></i></button></div>
+      <textarea id="cqn" rows="4" spellcheck="false" placeholder="Nhập hoặc dán tiếng Việt…" autocomplete="off"></textarea>
+      <div class="counter" id="cqnSize"></div>
+    </div>
+    <button class="switch" title="Đổi vị trí hai cột" aria-label="Đổi vị trí hai cột" id="swap"><i data-i="swap"></i></button>
+    <div class="pane" id="right">
+      <div class="bar"><span class="lang cvn">Ab</span><label for="cvnss">CVNSS 4.0</label><span class="grow"></span>
+      <button class="icon" data-copy="cvnss" title="Sao chép bản CVNSS dễ đọc" aria-label="Sao chép CVNSS"><i data-i="copy"></i></button></div>
+      <textarea id="cvnss" rows="4" spellcheck="false" placeholder="Nhập hoặc dán mã CVNSS…" autocomplete="off"></textarea>
+      <div class="counter" id="cvnssSize"></div>
+    </div>
+  </div>
+  <div class="toolbar">
+    <div class="cluster"><label class="pick" title="Chọn mẫu"><i data-i="file"></i><select id="examples" aria-label="Văn bản mẫu"><option value="">Văn bản mẫu</option><option value="0">Tên người và địa danh</option><option value="1">Tiếng Việt</option><option value="2">Vần dài và dấu</option><option value="3">Biến thể chính tả</option><option value="4">Nông nghiệp</option></select></label>
+    <input type="file" accept=".txt,.json,.jsonl,text/plain,application/json,application/x-ndjson" hidden id="file"><button class="text" id="openText" title="TXT hoặc một bản ghi JSON/JSONL đã lưu"><i data-i="upload"></i>Nhập tệp</button></div>
+    <div class="cluster"><button id="verify" class="text ok"></button><a href="#gan-nhan" class="btn primary"><i data-i="tag"></i>Gán nhãn AI</a></div>
+  </div>
+</article>
+<div id="warning" class="notice" hidden></div>
+<article class="card analysis">
+  <div class="spread"><h2><i data-i="layers"></i>Phân tích âm tiết</h2><a href="#cong-thuc" class="inline"><i data-i="book"></i>Xem công thức</a></div>
+  <div id="chips" class="chips" aria-label="Chọn tiếng cần phân tích"></div>
+  <div id="equation"></div>
+</article>
+<div class="footline"><span><i data-i="shield"></i>Văn bản được xử lý ngay trong trình duyệt.</span><button id="downloadPair" class="text"><i data-i="download"></i>Lưu cặp 1:1</button></div>
+</section>
+<section id="bang" class="view" hidden>
+<div class="hero"><div><h1>Bảng tuần hoàn CVNSS 4.0</h1><p>Chọn một ô để xem cách áp dụng quy tắc vào một tiếng cụ thể.</p></div><button class="btn border" id="print"><i data-i="print"></i>In bảng</button></div>
+<div class="card refbar"><label class="search"><i data-i="search"></i><input id="search" placeholder="Tìm vần, mã hoặc tiếng mẫu…" aria-label="Tìm quy tắc" type="search"></label>
+<div id="filters" class="cluster"></div></div>
+<div id="match" class="notice" aria-live="polite"></div>
+<div id="tables"></div>
+</section>
+<section id="cong-thuc" class="view" hidden>
+<div class="hero"><div><h1>Công thức CVNSS 4.0</h1><p>Chữ Việt Nam Song Song 4.0 do Kiều Trường Lâm và Trần Tư Bình xây dựng.</p></div><a class="btn border" href="#bang"><i data-i="grid"></i>Bảng tuần hoàn</a></div>
+<article class="card pad prose"><h2><i data-i="book"></i>Từ Chữ Quốc Ngữ đến mã không dấu</h2>
+<p>CVNSS 4.0 diễn đạt cùng một tiếng Việt bằng ký tự Latin. Người đọc vẫn phát âm theo Chữ Quốc Ngữ (CQN). Trước hết, quy tắc Chữ Việt Nhanh (CVN) rút gọn phần chữ. Ký hiệu dấu (KHD) ở cuối ghi lại nhóm nguyên âm và thanh điệu.</p>
+<div class="try"><label for="try">Thử một tiếng</label><input id="try" value="người" maxlength="32" spellcheck="false"><div class="cluster" id="trylist"></div></div><div id="formulaResult"></div></article>
+<div class="cols" id="steps">
+<article class="card pad prose"><h2>Phụ âm và i, y</h2><p>Đổi phụ âm theo vị trí. Đầu tiếng, <b>ng</b> và <b>ngh</b> cùng thành <b>w</b>. Cuối vần ngắn, <b>ng</b> thành <b>g</b>. Khi giải mã, xét cả vần để chọn lại phụ âm.</p>
+<p>Y đơn thường viết bằng i, uy bằng y. Giữ ay và ây. Bộ chuyển đổi chọn qy cho quy và qi cho qui. Với gì, gìn, giếng, chữ i tham gia cả phần đầu và phần vần.</p><div class="samples" data-words="nghề đang quy mây gìn"></div></article>
+<article class="card pad prose"><h2>Rút gọn vần dài</h2><p>Với 56 vần dài, rút nguyên âm ghép và thay âm cuối cùng lúc. Chẳng hạn, <b>ương</b> rút thành <b>ưz</b>, sau đó chuyển ư thành u và ghi dấu ở cuối.</p><p>Riêng oay dùng aj. Bốn vần oanh, oach, uênh, uêch dùng quy tắc cuối nh và ch. Bảng tra hiển thị dạng CVN trước khi thêm ký hiệu dấu.</p><div class="samples" data-words="trường xoay quanh hoạch"></div><details><summary>Tra âm chính và chữ cuối</summary><div id="longDetails"></div></details></article>
+<article class="card pad prose"><h2>Ký hiệu dấu</h2><p>Tra hàng theo dấu phụ của nguyên âm gốc, kể cả khi phần rút gọn đã mất dấu phụ. Chọn cột theo thanh. Ví dụ, <b>iế</b> có nón và thanh sắc nên dùng b.</p><p>Với nguyên âm trơn và phần chữ còn kết thúc bằng c, p hoặc t, lược j của thanh sắc. Chuyển ch thành k vẫn cần j. Dấu nón của tốc vẫn cần b.</p><div class="samples" data-words="tiếng hát sách tốc" ></div></article>
+<article class="card pad prose"><h2>Khi nào thêm P?</h2><p>Chỉ thêm p nếu tiếng mang thanh ngang, không có dấu phụ và vần đã rút nằm trong danh sách 18 vần. Nhờ vậy, <b>logp</b> đọc là <b>long</b>, còn <b>log</b> đọc là <b>lỗ</b>.</p><p>Các vần ngang khác có thể giữ nguyên. Với vần có dấu phụ, thanh ngang dùng y cho nón và o cho trăng hoặc móc.</p><div class="samples" data-words="long lỗ mai ăn không"></div></article></div>
+<article class="card pad prose"><h2>Vì sao cần lưu cả cặp?</h2><p>Đổi vị trí dấu trong “Hòa” và “Hoà” vẫn cho cùng mã Hoal. Chuỗi chuẩn hóa Unicode cũng có thể trông giống bản gốc dù số đơn vị mã khác nhau. Khi nhập mã thuần, SDK đưa ra cách đọc ưu tiên và liệt kê các biến thể. Hãy kiểm tra lại từ vay mượn, tên, chữ viết tắt và văn bản trộn ngôn ngữ.</p><p>Muốn khôi phục từng ký tự, hãy lưu cặp JSON hoặc dùng <code>encode</code> và <code>decode</code>. Dấu ~ trong chuỗi lưu là quy ước riêng của SDK.</p><a class="inline" href="https://chuvietnhanh.sourceforge.net/TomGonCongThucCVNSS.htm" target="_blank" rel="noopener">Đọc công thức gốc · bản 11/12/2025</a></article>
+</section>
+<section id="gan-nhan" class="view" hidden>
+<div class="hero"><div><h1>Gán nhãn dữ liệu AI</h1><p>Chọn một cụm từ ở một trong hai bản chữ để gán cùng một nhãn.</p></div>
+<div class="cluster"><a class="btn border" href="#chuyen-doi"><i data-i="edit"></i>Sửa câu</a><button id="export" class="btn primary"><i data-i="download"></i>Xuất JSONL</button></div></div>
+<article class="card pad">
+<div class="spread"><h2><i data-i="tag"></i>Nhận diện thực thể</h2><button id="resetTags" class="text"><i data-i="trash"></i>Xóa nhãn</button></div>
+<div id="labels" class="cluster"></div>
+<div class="mirror"><div><strong>Chữ Quốc Ngữ</strong><div id="sentenceCqn" class="sentence"></div></div>
+<div><strong>CVNSS 4.0</strong><div id="sentenceCode" class="sentence"></div></div></div>
+<div id="selection" class="spread"><span id="selectionText" aria-live="polite"></span><button class="btn primary" id="applyTag" disabled>Thêm nhãn</button></div>
+<div class="scroll"><table id="tagtable"><thead><tr><th>Nhãn</th><th>Chữ Quốc Ngữ</th><th>CVNSS 4.0</th><th aria-label="Thao tác"></th></tr></thead><tbody id="tagrows"></tbody></table></div>
+<p class="sub" id="tagHint"></p></article>
+<article class="card pad"><h2><i data-i="layers"></i>Nhãn cấp câu và phản hồi LLM</h2>
+<div class="fields">
+<label>Tác vụ<select id="task"><option value="text">Văn bản / NER</option><option value="sft">Huấn luyện có giám sát (SFT)</option><option value="preference">Cặp ưu tiên (RLHF / DPO)</option></select></label>
+<label>Cảm xúc<select id="sentiment"><option value="">Chưa đánh giá</option><option value="positive">Tích cực</option><option value="neutral">Trung tính</option><option value="negative">Tiêu cực</option><option value="mixed">Hỗn hợp</option></select></label>
+<label>Ý định<input id="intent" placeholder="Ví dụ: hỏi thông tin"></label>
+<label>Mã mẫu<input id="recordId" value="vi-001" maxlength="100"></label>
+</div>
+<div id="answers" hidden><p>Dùng câu phía trên làm yêu cầu. Nhập câu trả lời bằng Chữ Quốc Ngữ.</p><div class="cols">
+<label><span id="aLabel">Câu trả lời A</span><textarea id="ansA" rows="3"></textarea></label><label id="blabel">Câu trả lời B<textarea id="ansB" rows="3"></textarea></label></div>
+<div class="cols" id="pref"><label>Phương án được chọn<select id="winner"><option value="">Chưa chọn</option><option>A</option><option>B</option></select></label><label>Lý do<input id="reason" placeholder="Tiêu chí và bằng chứng"></label></div></div>
+<div class="qa"><h3>Kiểm tra chất lượng</h3><div id="reviews" class="cluster"></div><p class="sub">Các ô xác nhận do người dùng tự ghi. Bản xuất chưa đủ ba bước được đánh dấu nháp. Công cụ không xác minh danh tính người duyệt.</p></div>
+<div class="spread"><button id="showRecord" class="text"><i data-i="code"></i>Xem bản ghi JSON</button><span class="sub">Mở lại một bản ghi bằng nút Nhập tệp ở mục Chuyển đổi.</span></div><pre id="preview" hidden></pre></article>
+<article class="card pad prose"><h2>Từ bàn gán nhãn đến tập huấn luyện</h2>
+<p>Giữ một mã mẫu cho hai cách viết. Người gán nhãn đọc câu gốc, chọn trọn thực thể và kiểm tra bản đối chiếu. Ví dụ, “Bến Tre” chỉ địa điểm trong câu mẫu. Trong “Công ty Dừa Bến Tre”, hãy theo hướng dẫn dự án để quyết định có gán cả tên tổ chức hay không. Trình thử dùng nhãn phẳng, không cho phép hai vùng chồng nhau.</p>
+<div id="usecases"></div>
+<h3>Ba lớp kiểm soát chất lượng</h3>
+<ol><li><b>Người gán nhãn</b> soát ranh giới, chính tả, dấu và nhãn. Ghi trường hợp mơ hồ, giữ nguyên đầu vào.</li>
+<li><b>Trưởng nhóm</b> lấy mẫu ngẫu nhiên theo nguồn và lĩnh vực, bổ sung ca hiếm. Cho hai người gán độc lập, đối chiếu nhãn và ranh giới rồi phân xử bất đồng.</li>
+<li><b>QA độc lập</b> đối chiếu tập chuẩn đã khóa, kiểm tra khôi phục, dữ liệu trùng và thông tin cá nhân. Trả mẫu sai về bước sửa, lưu lịch sử duyệt bên ngoài trước khi phát hành.</li></ol>
+<h3>Chuẩn bị tệp cho mô hình</h3><p>Trong thư mục SDK, dùng lệnh sau để tạo dữ liệu thử từ ba mẫu nháp. Thay cqn bằng cvnss để xuất bản chữ thứ hai. Khi làm việc với dữ liệu đã duyệt, bỏ tùy chọn <code>--include-drafts</code>.</p><pre>node prepare.mjs cqn llm-demo.jsonl --include-drafts &gt; thu-cqn.jsonl</pre><p>Tách các dòng theo tác vụ. SFT dùng <code>messages</code>, cặp ưu tiên dùng <code>prompt</code>, <code>chosen</code> và <code>rejected</code>. Tệp xuất đã loại mã khôi phục khỏi nội dung đưa cho mô hình.</p><a class="inline" download href="sdk/llm-demo.jsonl"><i data-i="download"></i>Tải ba mẫu JSONL</a><h3>Đo hiệu quả bằng thí nghiệm</h3><p>Chia tập theo tài liệu, người nói hoặc đối tượng gốc trước khi tạo biến thể. Đặt cả hai bản của cùng mẫu trong một phần chia để tránh rò rỉ. So sánh mô hình dùng CQN, CVNSS và cặp song song với cùng ngân sách. Đo F1 thực thể khớp cả nhãn lẫn ranh giới, macro-F1 cảm xúc, tỷ lệ đồng thuận lựa chọn và số token theo tokenizer thực tế.</p>
+<p>Tỷ lệ đạt lần đầu bằng số mẫu qua ngay lần kiểm đầu chia cho tổng mẫu đã kiểm lần đầu. Công cụ chỉ tự kiểm tra khôi phục chuỗi và vị trí. Mọi kết luận về độ đúng của nhãn, tốc độ hay chi phí cần kết quả thử nghiệm riêng.</p>
+<p class="sub">Tham khảo <a href="https://www.annotera.ai/services/llm-genai-annotation/">dịch vụ LLM của Annotera</a>, <a href="https://github.com/xulytiengviet/annota">Annota</a> và <a href="https://github.com/xulytiengviet/dataset">DANeS</a>. Ví dụ minh họa do dự án tạo. Chỉ dùng dữ liệu có quyền xử lý, loại thông tin nhạy cảm trước khi xuất.</p></article>
+</section>
+<section id="sdk" class="view" hidden>
+<div class="hero"><div><h1>SDK JavaScript</h1><p>Phiên bản 1.0.0 · Trình duyệt, Node.js, CommonJS và ESM.</p></div><a class="btn primary" href="sdk/cvnss.js" download><i data-i="download"></i>Tải tệp JS</a></div>
+<article class="card pad prose"><div class="spread"><h2>Dùng trong Node.js</h2><button class="text" data-copy="snippet"><i data-i="copy"></i>Sao chép</button></div><pre id="snippet">const vi = require('./cvnss.js');
+const text = 'Nguyễn An đến Bến Tre.';
+const pair = vi.parallel(text);
+console.log(pair.cvnss);
+const start = text.indexOf('Bến Tre');
+const record = vi.annotate(text, [
+  { start, end: start + 'Bến Tre'.length, label: 'LOC' }
+]);
+console.log(JSON.stringify(record));
+console.assert(vi.decode(record.wire) === text);</pre>
+<p>Nút Nhập tệp mở TXT UTF-8 ở cột đầu tiên hoặc khôi phục một bản ghi JSON, JSONL. Trên trình duyệt, nạp <code>&lt;script src="cvnss.js"&gt;&lt;/script&gt;</code> rồi gọi <code>window.CVNSS</code>. Đường dẫn trên giả định tệp JS nằm cạnh mã của bạn. Gói ZIP kèm khai báo TypeScript, ví dụ, công cụ dòng lệnh và kiểm thử.</p>
+<div class="scroll"><table><thead><tr><th>Hàm</th><th>Kết quả</th></tr></thead><tbody id="api"></tbody></table></div>
+<h3>Kiểm tra cục bộ</h3><p id="audit"></p><button class="btn border" id="checkSdk"><i data-i="check"></i>Chạy kiểm thử vòng về</button><p id="auditResult" role="status"></p>
+</article>
+<article class="card pad prose"><h2>Nguồn và phạm vi</h2><p>SDK xây dựng lại bảng vần từ tệp CVNSS.js 5.1.0-embed và đối chiếu <a href="https://chuvietnhanh.sourceforge.net/TomGonCongThucCVNSS.htm">quy tắc của Kiều Trường Lâm và Trần Tư Bình</a>. Tệp bảng tuần hoàn ban đầu gợi ý cách nhóm quy tắc. Bản này dùng 18 vần thêm P, giữ riêng KHD và ví dụ tính trực tiếp bằng SDK.</p><p>Tham khảo thêm <a href="https://github.com/xulytiengviet/CVNSS4.0-CIR">CVNSS4.0-CIR</a> về kiểm tra chuyển đổi hai chiều và <a href="https://github.com/xulytiengviet/Tokenizer">Tokenizer</a> về xử lý âm tiết. Dự án không tự huấn luyện mô hình và không gửi văn bản tới dịch vụ AI.</p></article>
+</section></main>
+<footer class="wrap"><strong>CVNSS 4.0</strong><span>Kiều Trường Lâm &amp; Trần Tư Bình · Tác giả bộ chữ</span><a href="https://chuvietnhanh.sourceforge.net/TomGonCongThucCVNSS.htm">Tài liệu gốc</a><a href="https://github.com/Base27-CVNSS/CVNSS4.0" rel="noopener">Mã nguồn GitHub</a></footer>
+<dialog id="info"><div class="spread"><h2>Kiểm tra khôi phục</h2><button class="icon" id="closeInfo" aria-label="Đóng"><i data-i="x"></i></button></div><div id="details"></div><pre id="wire"></pre><div class="cluster"><button class="btn border" data-copy="wire"><i data-i="copy"></i>Chép mã 1:1</button><button class="btn primary" id="saveWire">Lưu cặp JSON</button></div><details><summary>Mở mã 1:1 đã sao chép</summary><textarea rows="3" id="importWire" aria-label="Nhập mã lưu 1:1" placeholder="Dán chuỗi đã chép bằng nút Chép mã 1:1…"></textarea><button class="btn border" id="readWire">Khôi phục văn bản</button><p class="sub" id="wireMsg" role="status"></p></details></dialog>
+<div role="status" id="toast" hidden></div>
+</body></html>
